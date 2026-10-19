@@ -1,0 +1,14 @@
+{
+  "header": {
+    "type": "esearch",
+    "version": "0.3"
+  },
+  "esearchresult": {
+    "count": "5737",
+    "retmax": "0",
+    "retstart": "0",
+    "idlist": [],
+    "translationset": [],
+    "querytranslation": "(\"genomics\"[All Fields] OR \"genet*\"[All Fields]) AND \"Brazil\"[Affiliation] AND 2023/01/01:2023/12/31[Date - Publication]"
+  }
+}

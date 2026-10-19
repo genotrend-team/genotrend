@@ -1,0 +1,11 @@
+{
+  "countries": [
+    {"name": "Brazil", "continent": "South America"},
+    {"name": "United States", "continent": "North America"},
+    {"name": "Germany", "continent": "Europe"},
+    {"name": "Japan", "continent": "Asia"},
+    {"name": "South Africa", "continent": "Africa"}
+  ],
+  "years": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  "partial_year": 2025
+}
