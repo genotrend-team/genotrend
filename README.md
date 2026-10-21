@@ -1,1 +1,1 @@
-# Genotrend 
+# GenoTrend 
