@@ -2,170 +2,160 @@
 
 ## 1. Objetivo
 
-Este documento identifica as fontes de dados utilizadas no projeto GenoTrend, os indicadores e informações obtidos em cada fonte, os métodos de acesso e as limitações relevantes para a análise.
+Este documento registra as fontes de dados utilizadas no projeto
+GenoTrend, os indicadores obtidos em cada uma, os critérios de consulta, a
+cobertura e as limitações relevantes para a análise.
 
-A base do projeto reúne informações socioeconômicas, científicas e bibliográficas para cinco países: Brasil, Estados Unidos, Alemanha, China e África do Sul.
+O projeto tem duas frentes de dados:
 
-## 2. Banco Mundial (World Bank)
+- **Principal — publicações científicas:** contagem anual de publicações
+  de genética por país, obtida do **PubMed**, que alimenta a modelagem com
+  a distribuição de Poisson, o ranking e a previsão.
+- **Complementar — indicadores socioeconômicos e científicos:** indicadores
+  do **Banco Mundial** (e o IDH, do PNUD), usados para contextualizar e
+  ajudar a interpretar as diferenças de produção científica entre os
+  países. Os indicadores não entram no modelo de Poisson.
 
-**Instituição**: World Bank.
+Países analisados: Brasil, Estados Unidos, Alemanha, China e África do
+Sul — um por continente. Período: **2015 a 2024** (anos completos) nas duas
+frentes.
 
-**Portal oficial**: https://data.worldbank.org/
+## 2. PubMed / NCBI
 
-**Documentação da API**: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
-
-**Tipo de acesso**: API oficial, por meio de programa desenvolvido em Python.
-
-**Arquivo de dados**: indicadores_paises.csv.
-
-### Indicadores coletados
-
-• População total.
-
-• PIB per capita.
-
-• Gastos com pesquisa e desenvolvimento (% do PIB).
-
-• Gastos com saúde (% do PIB).
-
-• Pesquisadores por milhão de habitantes.
-
-• Número total estimado de pesquisadores, calculado a partir dos indicadores disponíveis.
-
-• Cobertura prevista: cinco países, de 2015 a 2024.
-
-
-**Observações:** a disponibilidade dos valores varia por indicador, país e ano. O número total estimado de pesquisadores é um valor derivado, e não necessariamente uma contagem direta da fonte.
-
-## 3. PubMed / National Center for Biotechnology Information (NCBI)
-
-**Instituição responsável:** National Center for Biotechnology Information (NCBI), vinculado à National Library of Medicine dos Estados Unidos.
+**Instituição responsável:** National Center for Biotechnology Information
+(NCBI), vinculado à National Library of Medicine dos Estados Unidos.
 
 **Portal PubMed:** https://pubmed.ncbi.nlm.nih.gov/
 
-**Documentação oficial da API E-utilities:** https://www.ncbi.nlm.nih.gov/books/NBK25499/
+**Documentação oficial da API E-utilities:**
+https://www.ncbi.nlm.nih.gov/books/NBK25499/
 
-**Tipo de acesso:** API oficial NCBI E-utilities, utilizando o serviço ESearch para consultar registros bibliográficos do PubMed.
+**Tipo de acesso:** API oficial NCBI E-utilities, serviço **ESearch**, que
+retorna a contagem de registros que atendem à consulta (não o texto dos
+artigos).
 
-**Programa de coleta:** coletar_artigos.py.
+**Programa de coleta:** `scripts/collect_pubmed.py` (somente biblioteca
+padrão do Python: `urllib`, `json`, `time`, `csv`).
 
-**Arquivo principal de dados:** articles.csv, quando presente na pasta data.
-
-### Objetivo da coleta
-
-Contabilizar publicações científicas relacionadas à genética para os cinco países do projeto, permitindo comparar a produção científica ao longo do período analisado.
+**Arquivo de dados gerado:** `data/genetics_publications.csv`, com as
+colunas `country`, `continent`, `year`, `publications`, `complete_year` e
+`collected_at` — 50 linhas (5 países × 10 anos).
 
 ### Critérios de pesquisa
 
-As consultas utilizam o termo relacionado à genética no vocabulário MeSH, o campo de afiliação institucional e o ano de publicação.
+Cada consulta combina três elementos:
 
-A estratégia de pesquisa documentada utiliza os seguintes elementos:
+- **Tema:** `Genetics[MeSH Terms]` — o descritor de assunto do vocabulário
+  controlado MeSH, e não texto livre, para que a contagem seja estável e
+  reprodutível.
+- **País:** campo de afiliação institucional (`[Affiliation]`), com o nome
+  do país em inglês.
+- **Período:** ano de publicação (`[Date - Publication]`).
 
-• Tema: Genetics[MeSH Terms].
+Exemplo de termo completo (Brasil, 2020):
 
-• País: campo de afiliação (Affiliation).
+```
+("Genetics"[MeSH Terms]) AND ("Brazil"[Affiliation]) AND ("2020"[Date - Publication] : "2020"[Date - Publication])
+```
 
-• Período: ano de publicação (Date - Publication).
+### Artefatos de rastreabilidade da coleta
 
- 
-A combinação desses critérios permite obter contagens de registros que atendem à consulta em cada país e ano.
+Além do CSV consolidado, cada execução da coleta preserva:
 
-### Cobertura geográfica e temporal
-
-• Brasil.
-
-• Estados Unidos.
-
-• Alemanha.
-
-• China.
-
-• África do Sul.
-
-Período da base atual: 2015 a 2024.
-
-### Arquivos complementares
-
-Conforme os arquivos gerados e mantidos na pasta data, podem existir:
-
-• `artigos_sem_duplicatas_exatas.csv: registros após a remoção de duplicatas exatas.`
-
-• `resumo_coleta_pais_ano.csv: resumo da coleta por país e ano.`
-
-• `relatorio_validacao_coleta.csv: relatório de verificações e possíveis inconsistências.`
+- `data/raw/` — a resposta JSON bruta de cada uma das 50 consultas,
+  permitindo conferir qualquer contagem sem repetir a chamada à API.
+- `data/collection_log.txt` — o registro da execução (consultas feitas,
+  erros e arquivo gerado).
 
 ### Limitações
 
-Os resultados dependem da estratégia de busca, da indexação dos registros e da informação de afiliação disponível nos artigos. A afiliação institucional não garante, por si só, que todos os autores sejam daquele país ou que a pesquisa tenha sido realizada integralmente nele.
+- As contagens representam os registros encontrados **conforme os critérios
+  da consulta**, e não toda a produção científica de genética de cada país.
+- A afiliação institucional não garante que todos os autores sejam daquele
+  país nem que a pesquisa tenha sido realizada integralmente nele; artigos
+  em colaboração internacional contam para o país da afiliação consultada.
+- Os resultados dependem da indexação do PubMed: registros podem ser
+  reindexados, e contagens podem variar levemente entre coletas feitas em
+  datas diferentes.
+- Artigos sem afiliação registrada ou sem descritor MeSH atribuído não são
+  capturados pela estratégia.
 
-As contagens representam registros encontrados conforme os critérios da consulta, e não necessariamente toda a produção científica de genética de cada país.
+## 3. Banco Mundial (World Bank)
 
-Duplicatas, resumos ausentes, descritores ausentes e divergências no ano de publicação devem ser considerados durante a validação dos dados.
+**Instituição:** World Bank.
 
-## 4. Programa das Nações Unidas para o Desenvolvimento (PNUD)
+**Portal oficial:** https://data.worldbank.org/
+
+**Documentação da API:**
+https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+
+**Tipo de acesso:** API oficial, por programa de coleta em Python.
+
+**Arquivo de dados:** `indicadores_paises.csv`.
+
+### Indicadores coletados
+
+- População total.
+- PIB per capita.
+- Gastos com pesquisa e desenvolvimento (% do PIB).
+- Gastos com saúde (% do PIB).
+- Pesquisadores por milhão de habitantes.
+- Número total estimado de pesquisadores — **valor derivado**, calculado a
+  partir da população e dos pesquisadores por milhão; não é uma contagem
+  direta da fonte.
+
+### Cobertura e valores faltantes
+
+Cobertura: os cinco países, de 2015 a 2024. A disponibilidade varia por
+indicador, país e ano — em especial, os indicadores de pesquisa e
+desenvolvimento têm defasagem de publicação e vários valores faltantes nos
+anos recentes.
+
+Os valores faltantes são tratados conforme a seção 5: célula vazia não é
+zero, e toda imputação manual é registrada.
+
+## 4. PNUD — Índice de Desenvolvimento Humano (IDH)
 
 **Instituição:** United Nations Development Programme (UNDP/PNUD).
 
-**Centro de dados de desenvolvimento humano:** https://hdr.undp.org/data-center
+**Centro de dados:** https://hdr.undp.org/data-center
 
-**Relatório de Desenvolvimento Humano 2025:** https://hdr.undp.org/content/human-development-report-2025
+**Relatório de Desenvolvimento Humano 2025:**
+https://hdr.undp.org/content/human-development-report-2025
 
-**Indicador de interesse:** Índice de Desenvolvimento Humano (IDH).
+O IDH é fonte de referência para contextualização. O ano de referência de
+cada valor deve ser conferido na publicação oficial — não se presume que
+exista valor disponível para todos os países e anos do período.
 
-**Situação:** fonte de referência para consulta e verificação dos valores do IDH antes de sua inclusão na base.
+## 5. Dados ausentes e tratamento
 
-O ano de referência de cada valor deverá ser conferido na publicação oficial. Não se deve presumir que exista um valor disponível para todos os países e anos do período de 2015 a 2024.
+- **PubMed:** uma consulta que falha (rede, indisponibilidade da API)
+  **não é** uma contagem zero: a coleta é interrompida e repetida, e o CSV
+  só é válido com as 50 contagens obtidas.
+- **Indicadores:** células vazias **não** são interpretadas como zero e não
+  são preenchidas arbitrariamente. Quando um valor é imputado, estimado ou
+  obtido manualmente em fonte oficial, são registrados: o valor original
+  (ausente), o valor utilizado, a fonte, o ano de referência e o
+  procedimento aplicado.
+- As bases originais (CSV do PubMed, JSONs brutos e o arquivo de
+  indicadores como coletado) são preservadas sem edições, para garantir
+  rastreabilidade; tratamentos acontecem em etapa separada de preparação.
 
-## 5. Cobertura geral do projeto
+## 6. Rastreabilidade e reprodutibilidade
 
-A base considera cinco países:
+Para reproduzir as bases:
 
-• Brasil.
+- PubMed: executar `python scripts/collect_pubmed.py` a partir da raiz do
+  repositório, com o `config.json` do projeto (países e anos 2015–2024). A
+  data de cada coleta fica registrada na coluna `collected_at` e no
+  `data/collection_log.txt`.
+- Indicadores: repetir a coleta a partir da API do Banco Mundial e
+  conferir o registro de imputações da seção 5.
 
-• Estados Unidos.
+## 7. Data de elaboração
 
-• Alemanha.
-
-• China.
-
-• África do Sul.
-
-O período principal de análise é de 2015 a 2024.
-
-A cobertura efetiva pode variar entre as fontes e os indicadores. A existência de um país ou ano no arquivo não significa que todos os campos estejam preenchidos.
-
-## 6. Dados ausentes e tratamento
-
-Os dados ausentes devem ser identificados e tratados em uma etapa específica de preparação da base.
-
-Células vazias não devem ser interpretadas como zero. Valores ausentes não devem ser preenchidos arbitrariamente.
-
-Caso sejam utilizados valores imputados, estimados ou obtidos manualmente em fontes oficiais, deverão ser registrados o valor original, o valor utilizado, a fonte, o ano de referência e o procedimento aplicado.
-
-A base original deverá ser preservada para garantir rastreabilidade.
-
-## 7. Rastreabilidade e reprodutibilidade
-
-Para cada conjunto de dados, devem ser registrados, sempre que aplicável:
-
-• Instituição responsável.
-
-• Endereço da fonte ou documentação da API.
-
-• Nome do programa de coleta.
-
-• Nome do arquivo gerado.
-
-• Critérios de consulta.
-
-• Países e anos contemplados.
-
-• Data da coleta, quando registrada.
-
-• Limitações e procedimentos de validação.
-
-## 8. Data de elaboração
-
-**Data de elaboração:** 22/10/2026.
+**Elaboração:** 21/10/2026 · **Última revisão:** 23/10/2026 (decisões do
+grupo: PubMed como fonte principal + indicadores do Banco Mundial como
+contexto; período fixado em 2015–2024).
 
 **Projeto:** GenoTrend.
