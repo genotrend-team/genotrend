@@ -34,6 +34,7 @@ import certifi                                  # Fornece certificados para vali
 import urllib.parse                             # Permite transformar parâmetros em um formato adequado para URLs.
 import urllib.request                           # Permite fazer requisições HTTP para acessar a API do PubMed.
 import xml.etree.ElementTree as ET              # Permite interpretar o XML retornado pelo PubMed.
+import random                                   # Permite selecionar uma amostra aleatória de artigos.
 
 from pathlib import Path                        # Path facilita a criação e a manipulação de caminhos de arquivos.
 from datetime import datetime                   # datetime permite registrar a data em que os dados foram coletados.
@@ -49,6 +50,8 @@ PASTA.mkdir(exist_ok=True)                                    # Cria a pasta cas
 ARQUIVO = PASTA / "articles.csv"                              # Define o caminho do arquivo CSV consolidado.
 ANO_INICIAL = 2015
 ANO_FINAL = 2026
+MAX_ARTIGOS_POR_ANO = 100  
+SEMENTE_AMOSTRAGEM = 42
 TAMANHO_PAGINA = 500
 TAMANHO_LOTE = 100
 BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
@@ -207,6 +210,9 @@ def buscar_pmids(pais, ano):
     total = int(resultado["esearchresult"]["count"])
     print(f"Resultados encontrados: {total}")
 
+    if total == 0:
+        return []
+    
     pmids = []
 
     for inicio in range(0, total, TAMANHO_PAGINA):
@@ -235,8 +241,30 @@ def buscar_pmids(pais, ano):
         print(f"  PMIDs recuperados: {len(pmids)}/{total}", end="\r",)
     print()
 
-    return list(dict.fromkeys(pmids))
-    # Remove IDs repetidos, preservando a ordem.
+    pmids_unicos = list(dict.fromkeys(pmids))
+    # Remove identificadores duplicados.
+
+    quantidade = min(MAX_ARTIGOS_POR_ANO, len(pmids_unicos))
+
+    semente = (
+        SEMENTE_AMOSTRAGEM
+        + int(ano)
+        + sum(ord(letra) for letra in pais)
+    )
+    # Cria uma semente específica para cada país e ano.
+    # Isso permite repetir a coleta e obter a mesma amostra.
+
+    gerador = random.Random(semente)
+    # Seleciona aleatoriamente até 100 artigos.
+
+    amostra = gerador.sample(
+        pmids_unicos,
+        quantidade
+    )
+
+    print(f"Artigos selecionados para download: {len(amostra)}")
+
+    return amostra
 
 # ============================================================
 # 6. LEITURA DOS DADOS RETORNADOS PELO PUBMED
