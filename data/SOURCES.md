@@ -17,7 +17,7 @@ O projeto tem duas frentes de dados:
   países. Os indicadores não entram no modelo de Poisson.
 
 Países analisados: Brasil, Estados Unidos, Alemanha, China e África do
-Sul — um por continente. Período: **2015 a 2024** (anos completos) nas duas
+Sul — um por continente. Período: **2015 a 2025** (anos completos) nas duas
 frentes.
 
 ## 2. PubMed / NCBI
@@ -37,7 +37,7 @@ artigos).
 **Programa de coleta:** `scripts/collect_pubmed.py` (somente biblioteca
 padrão do Python: `urllib`, `json`, `time`, `csv`).
 
-**Arquivo de dados gerado:** `data/genetics_publications.csv`, com as
+**Arquivo de dados gerado:** `data/genetic_publications.csv`, com as
 colunas `country`, `continent`, `year`, `publications`, `complete_year` e
 `collected_at` — 50 linhas (5 países × 10 anos).
 
@@ -91,7 +91,7 @@ https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
 
 **Tipo de acesso:** API oficial, por programa de coleta em Python.
 
-**Arquivo de dados:** `indicadores_paises.csv`.
+**Arquivo de dados:** `data/indicators_countries.csv`.
 
 ### Indicadores coletados
 
@@ -106,7 +106,7 @@ https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
 
 ### Cobertura e valores faltantes
 
-Cobertura: os cinco países, de 2015 a 2024. A disponibilidade varia por
+Cobertura: os cinco países, de 2015 a 2025. A disponibilidade varia por
 indicador, país e ano — em especial, os indicadores de pesquisa e
 desenvolvimento têm defasagem de publicação e vários valores faltantes nos
 anos recentes.
@@ -122,6 +122,10 @@ zero, e toda imputação manual é registrada.
 
 **Relatório de Desenvolvimento Humano 2025:**
 https://hdr.undp.org/content/human-development-report-2025
+
+**Cobertura utilizada:** dados anuais disponíveis para os cinco países, de 2015 a 2023.
+
+Os valores são mantidos na escala original de 0 a 1. Anos sem dados disponíveis não são preenchidos por repetição de valores anteriores.
 
 O IDH é fonte de referência para contextualização. O ano de referência de
 cada valor deve ser conferido na publicação oficial — não se presume que
