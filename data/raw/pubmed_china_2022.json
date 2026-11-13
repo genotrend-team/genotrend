@@ -1,0 +1,14 @@
+{
+  "header": {
+    "type": "esearch",
+    "version": "0.3"
+  },
+  "esearchresult": {
+    "count": "4009",
+    "retmax": "0",
+    "retstart": "0",
+    "idlist": [],
+    "translationset": [],
+    "querytranslation": "\"Genetics\"[MeSH Terms] AND \"China\"[Affiliation] AND 2022/01/01:2022/12/31[Date - Publication]"
+  }
+}

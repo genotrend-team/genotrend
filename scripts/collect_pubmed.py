@@ -1,96 +1,115 @@
 import csv
-from datetime import datetime, timezone
 import json
-import logging
-from pathlib import Path
-import requests
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
 
-<<<<<<< HEAD
-data_execucao = datetime.now(timezone.utc).isoformat()
-=======
-# Configuração de logs
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
-logger = logging.getLogger(__name__)
+CONFIG_FILE = "config.json"
+LOG_FILE = "data/collection_log.txt"
+OUTPUT_CSV = "data/genetic_publications.csv"
+RAW_DIR = "data/raw"
+EUTILS_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 
 
-def carregar_configuracao():
-    """Lê as configurações a partir do config.json localizado na raiz do projeto."""
-    raiz_projeto = Path(__file__).resolve().parent.parent
-    caminho_config = raiz_projeto / "config.json"
+def log_message(message):
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    line = f"[{timestamp}] {message}"
+    print(line)
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
 
+
+def build_term(country, year):
+    return (f'("Genetics"[MeSH Terms]) AND ("{country}"[Affiliation]) '
+            f'AND ("{year}"[Date - Publication] : "{year}"[Date - Publication])')
+
+
+def fetch_count(country, year):
+    params = {"db": "pubmed", "term": build_term(country, year),
+              "retmode": "json", "retmax": 0}
+    url = f"{EUTILS_URL}?{urllib.parse.urlencode(params)}"
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "GenotrendCollector/1.0"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    result = data.get("esearchresult")
+    if result is None or "count" not in result:
+        raise RuntimeError(
+            f"Resposta inesperada do PubMed para {country}/{year}: {data}")
+    raw_name = f"pubmed_{country.lower().replace(' ', '_')}_{year}.json"
+    with open(os.path.join(RAW_DIR, raw_name), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    return int(result["count"])
+
+
+def main():
+    os.makedirs(RAW_DIR, exist_ok=True)
+
+    if not os.path.exists(CONFIG_FILE):
+        print(f"Erro: arquivo {CONFIG_FILE} não encontrado. "
+              "Rode o script a partir da raiz do repositório.")
+        return 1
+
+    with open(CONFIG_FILE, encoding="utf-8") as f:
+        config = json.load(f)
+
+    countries = config["countries"]
+    years = config["years"]
+    partial_year = config.get("partial_year")
+    total = len(countries) * len(years)
+
+    log_message(f"Iniciando coleta: {total} consultas "
+                f"({len(countries)} países x {len(years)} anos).")
+
+    results = []
+    current = 0
     try:
-        with open(caminho_config, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        logger.critical(f"Arquivo 'config.json' não encontrado em: {caminho_config}")
-        raise
-
-
-def buscar_contagem_pubmed(query):
-    """Consulta a API do PubMed e retorna a contagem exata de artigos."""
-    url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
-    params = {
-        "db": "pubmed",
-        "term": query,
-        "retmode": "json"
-    }
-
-    try:
-        response = requests.get(url, params=params, timeout=15)
-        response.raise_for_status()  # Dispara erro em requisições 4xx ou 5xx
-
-        data = response.json()
-
-        if "esearchresult" in data and "count" in data["esearchresult"]:
-            return int(data["esearchresult"]["count"])
-        else:
-            raise KeyError(f"Estrutura de resposta inesperada da API: {data}")
-
+        for country_info in countries:
+            name = country_info["name"]
+            continent = country_info["continent"]
+            for year in years:
+                current += 1
+                log_message(f"[{current}/{total}] Consultando {name} "
+                            f"para o ano {year}...")
+                count = fetch_count(name, year)
+                log_message(f"[{current}/{total}] {name} {year}: "
+                            f"{count} publicações")
+                results.append({
+                    "country": name,
+                    "continent": continent,
+                    "year": year,
+                    "publications": count,
+                    "complete_year": partial_year is None or year < partial_year,
+                    "collected_at": datetime.now(timezone.utc)
+                                    .isoformat().replace("+00:00", "Z"),
+                })
+                time.sleep(0.4)
     except Exception as e:
-        logger.critical(f"Falha de rede/API ao executar a query '{query}': {e}")
-        raise  # Interrompe o script para evitar o registro de falsos zeros
+        log_message(f"ERRO na consulta {current}/{total} ({name}/{year}): "
+                    f"{e}. Coleta interrompida; nenhum CSV foi gerado. "
+                    "Corrija a causa e rode novamente.")
+        return 1
 
-
-def salvar_csv(resultados):
-    # Encontra a raiz do projeto (uma pasta acima da pasta 'scripts')
-    raiz_projeto = Path(__file__).resolve().parent.parent
-    caminho_saida = raiz_projeto / "data" / "genetics_publications.csv"
-    
-    # Garante que a pasta 'data' existe na raiz do projeto
-    caminho_saida.parent.mkdir(parents=True, exist_ok=True)
-    
-    with open(caminho_saida, mode="w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=["pais", "ano", "artigos"])
+    fieldnames = ["country", "continent", "year", "publications",
+                  "complete_year", "collected_at"]
+    with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=fieldnames)
         writer.writeheader()
-        writer.writerows(resultados)
-    
-    logger.info(f"CSV gerado com sucesso em: {caminho_saida}")
+        writer.writerows(results)
 
-
-def executar_coleta():
-    config = carregar_configuracao()
-    paises = config.get("paises", [])
-    anos = range(2010, 2024)
-
-    resultados = []
-
-    for pais in paises:
-        for ano in anos:
-            query = f'("Genetics"[MeSH Terms]) AND {pais}[Affiliation] AND {ano}[Date - Publication]'
-
-            logger.info(f"Coletando: País={pais} | Ano={ano}")
-            contagem = buscar_contagem_pubmed(query)
-
-            resultados.append({
-                "pais": pais,
-                "ano": ano,
-                "artigos": contagem
-            })
-
-    salvar_csv(resultados)
+    totals = {}
+    for row in results:
+        totals[row["country"]] = (totals.get(row["country"], 0)
+                                  + row["publications"])
+    for country_name, subtotal in totals.items():
+        log_message(f"Total {country_name}: {subtotal} publicações")
+    log_message(f"Coleta concluída: {len(results)} linhas em {OUTPUT_CSV} "
+                f"({sum(totals.values())} publicações no total)")
+    return 0
 
 
 if __name__ == "__main__":
-    executar_coleta()
-    logger.info(f"Coleta concluída em {datetime.now(timezone.utc).isoformat()}")
-35f76b (refactor(coleta): ajusta caminho do config.json, padroniza collect_pubmed.py e exportação para data/)
+    sys.exit(main())

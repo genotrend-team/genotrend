@@ -1,10 +1,37 @@
 {
-  "paises": [
-    "Brasil",
-    "Estados Unidos",
-    "Alemanha",
-    "China",
-    "África do Sul",
-    "Austrália"
+  "countries": [
+    {
+      "continent": "South America",
+      "name": "Brazil"
+    },
+    {
+      "continent": "North America",
+      "name": "United States"
+    },
+    {
+      "continent": "Europe",
+      "name": "Germany"
+    },
+    {
+      "continent": "Asia",
+      "name": "China"
+    },
+    {
+      "continent": "Africa",
+      "name": "South Africa"
+    }
+  ],
+  "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
   ]
 }

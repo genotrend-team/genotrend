@@ -39,7 +39,7 @@ padrão do Python: `urllib`, `json`, `time`, `csv`).
 
 **Arquivo de dados gerado:** `data/genetic_publications.csv`, com as
 colunas `country`, `continent`, `year`, `publications`, `complete_year` e
-`collected_at` — 50 linhas (5 países × 10 anos).
+`collected_at` — 55 linhas (5 países × 11 anos).
 
 ### Critérios de pesquisa
 
