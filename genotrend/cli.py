@@ -1,23 +1,30 @@
-"""Basic CLI for GenoTrend (T3.2).
+"""Final CLI for GenoTrend (T3.2 + T5.1).
 
 Usage (from the repository root):
     python -m genotrend.cli --country Brazil
     python -m genotrend.cli --all
+    python -m genotrend.cli --report [--output output/report.html]
+    python -m genotrend                       # full pipeline (same as --report)
 
-Shows lambda, the 95% interval, the ranking position and the 2026
-forecast. All output is in Portuguese.
+--country/--all show lambda, the 95% interval, the ranking position
+and the 2026 forecast. --report runs the full pipeline: CSV ->
+validate -> calculate -> 4 charts -> HTML report. All output is in
+Portuguese.
 """
 import argparse
 import sys
 from pathlib import Path
 
-import pandas as pd
-
+from genotrend.data_loader import load_data, validate
 from genotrend.forecasting import predict_next_year
 from genotrend.poisson_model import estimate_lambda, interval_95
+from genotrend.ranking import rank_countries
+from genotrend.report import build_report
 
 COUNTRIES = ["Brazil", "United States", "Germany", "China", "South Africa"]
 TARGET_YEAR = 2026
+CSV_PATH = Path(__file__).resolve().parents[1] / "data" / "genetic_publications.csv"
+DEFAULT_REPORT = "output/report.html"
 
 
 def _br(value, decimals=1):
@@ -26,25 +33,29 @@ def _br(value, decimals=1):
     return text.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def _load_data():
-    # TODO T2.3: trocar por genotrend.data_loader.load_data quando o
-    # loader existir.
-    path = Path(__file__).resolve().parents[1] / "data" / "genetic_publications.csv"
-    return pd.read_csv(path)
+def _load_validated():
+    """Load the CSV and validate it.
+
+    Returns (df, problems). If the file is missing, df is None and
+    problems holds the message telling the user to collect first.
+    """
+    if not CSV_PATH.exists():
+        return None, ["Execute primeiro scripts/collect_pubmed.py"]
+    df = load_data(str(CSV_PATH))
+    return df, validate(df)
 
 
-def _ranking_position(df, country):
-    # TODO T3.4: trocar por genotrend.ranking quando o módulo existir.
-    totals = df.groupby("country")["publications"].sum().sort_values(ascending=False)
-    ordered = list(totals.index)
-    return ordered.index(country) + 1, int(totals[country])
+def _ranking_position(rank_df, country):
+    position = list(rank_df["country"]).index(country) + 1
+    total = int(rank_df.loc[rank_df["country"] == country, "total"].iloc[0])
+    return position, total
 
 
-def _show_country(df, country):
+def _show_country(df, rank_df, country):
     sub = df[df["country"] == country].sort_values("year")
     lam = estimate_lambda(sub["publications"].tolist())
     lo, hi = interval_95(lam)
-    position, total = _ranking_position(df, country)
+    position, total = _ranking_position(rank_df, country)
     forecast = predict_next_year(df, country, TARGET_YEAR)
     flo, fhi = forecast["interval_95"]
     print(f"País: {country}")
@@ -57,30 +68,70 @@ def _show_country(df, country):
     )
 
 
+def run_pipeline(output=DEFAULT_REPORT):
+    """Full pipeline: CSV -> validate -> calculate -> charts -> HTML."""
+    df, problems = _load_validated()
+    if df is None:
+        print(problems[0], file=sys.stderr)
+        return 1
+    if problems:
+        print("CSV inválido:", file=sys.stderr)
+        for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    path = build_report(df, output_path=output)
+    print(f"Relatório gerado em {path}")
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         description="GenoTrend: publicações em genética por país."
     )
-    group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--country", help="mostrar um país (ex.: Brazil)")
-    group.add_argument("--all", action="store_true", help="mostrar os 5 países")
+    parser.add_argument("--country", help="mostrar um país (ex.: Brazil)")
+    parser.add_argument("--all", action="store_true", help="mostrar os 5 países")
+    parser.add_argument(
+        "--report", action="store_true", help="gerar o relatório HTML completo"
+    )
+    parser.add_argument(
+        "--output",
+        default=None,
+        help="caminho do relatório (implica --report; padrão: output/report.html)",
+    )
     return parser
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
-    df = _load_data()
+    if args.report or args.output is not None:
+        return run_pipeline(args.output or DEFAULT_REPORT)
+    if args.country is None and not args.all:
+        print("Use --country, --all ou --report.", file=sys.stderr)
+        return 2
+    if args.country is not None and args.all:
+        print("Use --country ou --all, não os dois.", file=sys.stderr)
+        return 2
+    df, problems = _load_validated()
+    if df is None:
+        print(problems[0], file=sys.stderr)
+        return 1
+    if problems:
+        print("CSV inválido:", file=sys.stderr)
+        for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    rank_df = rank_countries(df)
     if args.all:
         for i, country in enumerate(COUNTRIES):
             if i:
                 print()
-            _show_country(df, country)
+            _show_country(df, rank_df, country)
         return 0
     if args.country not in COUNTRIES:
         print(f"País inválido: {args.country}.", file=sys.stderr)
         print(f"Países válidos: {', '.join(COUNTRIES)}.", file=sys.stderr)
         return 2
-    _show_country(df, args.country)
+    _show_country(df, rank_df, args.country)
     return 0
 
 
