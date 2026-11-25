@@ -1,9 +1,6 @@
-# Programas de Coleta de Dados
+# Coleta de dados
 
-Esta pasta reúne os programas Python responsáveis pela coleta
-automática de dados utilizados no projeto GenoTrend.
-
-## Programas
-
-Os scripts de coleta serão organizados nesta pasta para facilitar 
-a manutenção e a execução das consultas.
+A coleta do projeto vive em `scripts/collect_pubmed.py` (não nesta
+pasta): ele consulta o PubMed (MeSH "Genetics" + afiliação por país),
+grava os JSONs brutos em `data/raw/` e o CSV validado em
+`data/genetic_publications.csv`. Ver `data/SOURCES.md` para as fontes.
