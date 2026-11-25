@@ -1,5 +1,5 @@
 from genotrend.data_loader import load_data, validate
-df = load_data('data/raw/genetic_publications.csv')
+df = load_data('data/genetic_publications.csv')
 
 erros = validate(df)
 print("Lista de erros encontrados:", erros)
