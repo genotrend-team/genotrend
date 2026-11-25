@@ -13,8 +13,6 @@ import base64
 import html
 from pathlib import Path
 
-import pandas as pd
-
 from genotrend.data_loader import complete_years, load_data
 from genotrend.forecasting import predict_next_year
 from genotrend.poisson_model import (
