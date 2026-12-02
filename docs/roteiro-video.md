@@ -38,7 +38,7 @@ Apresentação em vídeo do projeto final (SI204). Sem arguição: o vídeo prec
 
 > "O teste de aderência mostrou um quadro dividido entre os países. Para o Brasil, os Estados Unidos e a África do Sul, o modelo de Poisson descreve bem os dados, indicando uma variação anual compatível com o acaso. Para a Alemanha e a China, o modelo não adere, o que revela um crescimento mais rápido do que o esperado sob o modelo. No caso chinês, o índice de dispersão de 271,92 confirma um crescimento acelerado e sustentado ao longo do período."
 
-## Cena 7 — Previsão 2026 (Manuela, ~45 s)
+## Cena 7 — Previsão 2026 (Murylo, ~45 s)
 **Na tela:** gráfico de previsão por país (histórico + ponto de 2026 com intervalo).
 
 > "A previsão para 2026 combina a tendência linear de cada série com a distribuição de Poisson projetada, resultando em 5.536 publicações para a China, 1.357 para a Alemanha, 759 para os Estados Unidos, 543 para o Brasil e 183 para a África do Sul. A confiabilidade do método foi verificada por meio de um backtest, no qual 2025 foi previsto apenas com dados até 2024, com erro médio de 11,4% e três dos cinco países dentro do intervalo. Como Estados Unidos e China aceleraram em 2025, suas previsões para 2026 devem ser interpretadas como um piso."
