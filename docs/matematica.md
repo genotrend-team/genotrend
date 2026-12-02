@@ -8,16 +8,16 @@ Este documento apresenta os fundamentos estatísticos e matemáticos utilizados 
 
 ## Visão Geral do Modelo e Funções
 
-| Etapa / Conceito | Formulação Principal | Função em `genotrend/poisson_model.py` | Papel no GenoTrend |
+| Etapa / Conceito | Formulação Principal | Função | Papel no GenoTrend |
 | :--- | :--- | :--- | :--- |
 | **Estimação inicial de λ** | `λ = (1/n) × Σxᵢ` | `estimate_lambda()` | Calcula a média anual histórica de publicações. |
 | **PMF** | `P(X = k) = e⁻λ × λᵏ / k!` | `pmf()` | Calcula a probabilidade exata de k publicações. |
 | **CDF** | `P(X ≤ k) = Σ P(X = i)` | `cdf()` | Calcula probabilidades acumuladas e apoia quantis e intervalos. |
 | **Índice de dispersão** | `D = s² / λ` | `dispersion_index()` | Diagnostica dispersão relativa à média. |
 | **Teste qui-quadrado** | `χ² = Σ (Oᵢ - Eᵢ)² / Eᵢ` | `chi_square()` / `fits_poisson()` | Avalia a aderência dos dados observados à distribuição de Poisson. |
-| **Projeção de tendência** | `λ_futuro = max(0, a × ano + b)` | `trend_lambda()` | Projeta λ para um ano futuro a partir de anos completos. |
+| **Projeção de tendência** | `λ_futuro = max(0, a × ano + b)` | `trend_lambda()` (`forecasting.py`) | Projeta λ para um ano futuro a partir de anos completos. |
 | **Intervalo de previsão (95%)** | `[L, U] = [Q(0,025), Q(0,975)]` | `interval_95()` | Define a faixa central de 95% sob a distribuição de Poisson projetada. |
-| **Probabilidade acumulada superior** | `P(X ≥ k) = 1 - P(X ≤ k - 1)` | `prob_at_least()` | Estima a chance de atingir ou superar k publicações. |
+| **Probabilidade acumulada superior** | `P(X ≥ k) = 1 - P(X ≤ k - 1)` | `prob_at_least()` (`forecasting.py`) | Estima a chance de atingir ou superar k publicações. |
 
 ---
 
