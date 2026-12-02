@@ -176,12 +176,48 @@ img {{ max-width: 100%; margin: 1em 0; }}
 <p>{html.escape(summary)}</p>
 
 <h2>2. Metodologia</h2>
-<p>A métrica é a contagem anual de publicações no PubMed com o termo
-MeSH "Genetics" e afiliação no país, de 2015 a 2025 (anos completos).
-O fluxo é coleta → validação → λ de Poisson → teste de aderência →
-ranking → previsão. O modelo de Poisson foi implementado à mão
-(<code>lgamma</code>, sem scipy); o teste de aderência é o qui-quadrado
-contra os valores críticos de 95%.</p>
+<p>
+O GenoTrend analisa a produção científica em genética de cinco países:
+Brasil, Estados Unidos, Alemanha, China e África do Sul, no período de
+2015 a 2025. A fonte principal dos dados é o PubMed, por meio da API
+E-utilities do NCBI. A coleta utiliza o termo MeSH "Genetics" e a
+afiliação institucional dos autores para identificar as publicações
+associadas a cada país e ano.
+</p>
+<p>
+Após a coleta, os dados são carregados e submetidos a verificações de
+consistência, incluindo a presença de colunas obrigatórias, valores
+não negativos, contagens inteiras e continuidade dos anos. As análises
+consideram apenas os registros identificados como anos completos.
+</p>
+<p>
+Para estudar o comportamento das publicações ao longo do tempo, o
+projeto utiliza a distribuição de Poisson. O parâmetro λ (lambda) é
+estimado pela média aritmética das contagens anuais de cada país.
+A aderência dos dados à distribuição é avaliada por meio de um teste
+qui-quadrado, com nível de significância de 5% e comparação com valores
+críticos de 95%.
+</p>
+<p>
+O ranking dos países é construído pela soma das publicações registradas
+nos anos completos, em ordem decrescente. A média anual e o parâmetro
+λ também são apresentados como medidas complementares.
+</p>
+<p>
+Por fim, as previsões são calculadas a partir de uma tendência linear,
+ajustada pelo método dos mínimos quadrados às contagens anuais de cada
+país. A projeção para o ano-alvo é utilizada como parâmetro λ da
+distribuição de Poisson, que fornece o valor esperado, o intervalo de
+95% e as probabilidades associadas às possíveis quantidades de
+publicações.
+</p>
+<p>
+O fluxo geral do projeto compreende: coleta dos dados, validação,
+seleção dos anos completos, estimação de λ, avaliação da aderência,
+construção do ranking e previsão de publicações futuras.
+</p>
+
+
 
 <h2>3. Ranking</h2>
 <table>
