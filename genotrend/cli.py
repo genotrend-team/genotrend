@@ -15,9 +15,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from genotrend.data_loader import load_data, validate
+from genotrend.data_loader import complete_years, load_data, validate
 from genotrend.forecasting import predict_next_year
-from genotrend.poisson_model import estimate_lambda, interval_95
+from genotrend.narrator import build_limitations, build_summary
+from genotrend.poisson_model import estimate_lambda, fits_poisson, interval_95
 from genotrend.ranking import rank_countries
 from genotrend.report import build_report
 
@@ -79,7 +80,24 @@ def run_pipeline(output=DEFAULT_REPORT):
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
         return 1
-    path = build_report(df, output_path=output)
+    complete = complete_years(df)
+    rank = rank_countries(complete)
+    lambdas = {}
+    fit_results = {}
+    for country in COUNTRIES:
+        counts = complete[complete["country"] == country].sort_values("year")[
+            "publications"
+        ].tolist()
+        lambdas[country] = estimate_lambda(counts)
+        fit_results[country] = fits_poisson(counts, lambdas[country])
+    forecasts = {
+        country: predict_next_year(complete, country, TARGET_YEAR)
+        for country in COUNTRIES
+    }
+    summary = build_summary(rank, lambdas, fit_results, forecasts)
+    limitations = build_limitations(fit_results)
+    path = build_report(df, output_path=output, summary=summary,
+                        limitations=limitations)
     print(f"Relatório gerado em {path}")
     return 0
 
