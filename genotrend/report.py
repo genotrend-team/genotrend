@@ -7,7 +7,8 @@ Sections: resumo executivo, metodologia, ranking, Poisson por país,
 previsão, limitações. The executive summary and the limitations can
 be passed in (they come from ``narrator.py``, T4.6, when it lands);
 without them, a short text is generated from the computed numbers,
-so the report is always complete.
+so the report is always complete. Every chart and table covers the
+five countries.
 """
 import base64
 import html
@@ -124,13 +125,18 @@ def build_report(df, output_path="output/report.html", summary=None,
     generate_all(complete, str(out_dir))
     images = {
         name: _img_uri(out_dir / f"{name}.png")
-        for name in ["ranking", "timeseries", "pmf_brasil", "forecast_brasil"]
+        for name in ["ranking", "timeseries", "pmf_paises", "forecast_paises"]
     }
 
     if summary is None:
         summary = _default_summary(complete, rank, fits)
     if limitations is None:
         limitations = _default_limitations(fits)
+
+    total = int(rank["total"].sum())
+    leader = rank.iloc[0]
+    n_fits = sum(1 for v in fits.values() if v)
+    brasil_fc = forecasts["Brazil"]["lambda_next"]
 
     rank_rows = "\n".join(
         f"<tr><td>{i + 1}º</td><td>{PT_NAMES[row['country']]}</td>"
@@ -160,22 +166,71 @@ def build_report(df, output_path="output/report.html", summary=None,
 <meta charset="utf-8">
 <title>GenoTrend — Relatório</title>
 <style>
-body {{ font-family: sans-serif; max-width: 900px; margin: 2em auto; padding: 0 1em; line-height: 1.5; }}
-h1 {{ font-size: 1.8em; }} h2 {{ font-size: 1.3em; margin-top: 1.5em; }}
-table {{ border-collapse: collapse; width: 100%; margin: 1em 0; }}
-th, td {{ border: 1px solid #ccc; padding: 0.4em 0.6em; text-align: left; }}
-th {{ background: #f0f0f0; }}
-img {{ max-width: 100%; margin: 1em 0; }}
+* {{ box-sizing: border-box; }}
+:root {{ --verde: #0E5A4E; --verde-escuro: #093D34; --ambar: #E8A33D; --fundo: #F7F5F0; --texto: #1E2A26; --suave: #5C6B64; --borda: #DDD8CC; }}
+body {{ font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; margin: 0; background: var(--fundo); color: var(--texto); line-height: 1.65; }}
+.wrap {{ max-width: 1020px; margin: 0 auto; padding: 0 1.2em 3em; }}
+header {{ background: linear-gradient(135deg, var(--verde-escuro), var(--verde)); color: #FFFFFF; padding: 2.6em 1.2em 2em; }}
+header .wrap {{ padding-bottom: 0; }}
+header .marca {{ font-size: 0.85em; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ambar); font-weight: 700; }}
+header h1 {{ margin: 0.15em 0 0.25em; font-size: 2.1em; line-height: 1.2; }}
+header p {{ margin: 0; color: #CFE3DC; }}
+header .accent {{ width: 72px; height: 4px; background: var(--ambar); margin-top: 1.1em; border-radius: 2px; }}
+nav {{ position: sticky; top: 0; background: var(--verde-escuro); z-index: 10; }}
+nav .wrap {{ display: flex; flex-wrap: wrap; gap: 0.4em 1.4em; padding-top: 0.55em; padding-bottom: 0.55em; }}
+nav a {{ color: #CFE3DC; text-decoration: none; font-size: 0.92em; }}
+nav a:hover {{ color: var(--ambar); }}
+h2 {{ font-size: 1.35em; margin: 2.2em 0 0.6em; display: flex; align-items: center; gap: 0.55em; }}
+h2 .num {{ background: var(--verde); color: #FFFFFF; border-radius: 50%; width: 1.7em; height: 1.7em; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8em; flex: none; }}
+.kpis {{ display: flex; flex-wrap: wrap; gap: 1em; margin: 1.8em 0 0.4em; }}
+.kpi {{ background: #FFFFFF; border: 1px solid var(--borda); border-top: 4px solid var(--ambar); border-radius: 10px; padding: 1em 1.2em; flex: 1 1 180px; box-shadow: 0 1px 3px rgba(9, 61, 52, 0.08); }}
+.kpi .value {{ font-size: 1.65em; font-weight: 700; color: var(--verde-escuro); }}
+.kpi .label {{ font-size: 0.82em; color: var(--suave); text-transform: uppercase; letter-spacing: 0.04em; }}
+.card {{ background: #FFFFFF; border: 1px solid var(--borda); border-radius: 12px; padding: 1.2em; margin: 1em 0; box-shadow: 0 1px 3px rgba(9, 61, 52, 0.08); }}
+.card h3 {{ margin: 0 0 0.5em; font-size: 1.05em; color: var(--verde-escuro); }}
+.card img {{ max-width: 100%; display: block; margin: 0 auto; }}
+.caption {{ font-size: 0.9em; color: var(--suave); margin: 0.6em 0 0; }}
+table {{ border-collapse: collapse; width: 100%; margin: 1em 0; background: #FFFFFF; border-radius: 8px; overflow: hidden; }}
+th, td {{ border: 1px solid var(--borda); padding: 0.55em 0.75em; text-align: left; }}
+th {{ background: var(--verde); color: #FFFFFF; }}
+tr:nth-child(even) td {{ background: #F1EFE7; }}
+code {{ background: #EFEDE4; padding: 0.1em 0.35em; border-radius: 4px; }}
+footer {{ color: var(--suave); font-size: 0.85em; margin-top: 3em; border-top: 1px solid var(--borda); padding-top: 1em; }}
+@media print {{ nav {{ display: none; }} body {{ background: #FFFFFF; }} }}
 </style>
 </head>
 <body>
-<h1>GenoTrend — Produtividade em pesquisa genética por país</h1>
+<header>
+<div class="wrap">
+<div class="marca">GenoTrend</div>
+<h1>Produtividade em pesquisa genética por país</h1>
 <p>Período: 2015–2025 · Fonte: PubMed (MeSH "Genetics", afiliação por país)</p>
+<div class="accent"></div>
+</div>
+</header>
+<nav>
+<div class="wrap">
+<a href="#resumo">Resumo</a>
+<a href="#metodologia">Metodologia</a>
+<a href="#ranking">Ranking</a>
+<a href="#poisson">Poisson por país</a>
+<a href="#previsao">Previsão {target_year}</a>
+<a href="#limitacoes">Limitações</a>
+</div>
+</nav>
+<div class="wrap">
 
-<h2>1. Resumo executivo</h2>
+<div class="kpis">
+<div class="kpi"><div class="value">{_br(total, 0)}</div><div class="label">Artigos no total (2015–2025)</div></div>
+<div class="kpi"><div class="value">{PT_NAMES[leader['country']]} · {_br(leader['total'], 0)}</div><div class="label">País líder</div></div>
+<div class="kpi"><div class="value">{n_fits} de 5</div><div class="label">Países que aderem ao Poisson</div></div>
+<div class="kpi"><div class="value">{_br(brasil_fc, 0)}</div><div class="label">Previsão do Brasil para {target_year}</div></div>
+</div>
+
+<h2 id="resumo"><span class="num">1</span>1. Resumo executivo</h2>
 <p>{html.escape(summary)}</p>
 
-<h2>2. Metodologia</h2>
+<h2 id="metodologia"><span class="num">2</span>2. Metodologia</h2>
 <p>
 O GenoTrend analisa a produção científica em genética de cinco países:
 Brasil, Estados Unidos, Alemanha, China e África do Sul, no período de
@@ -217,36 +272,57 @@ seleção dos anos completos, estimação de λ, avaliação da aderência,
 construção do ranking e previsão de publicações futuras.
 </p>
 
-
-
-<h2>3. Ranking</h2>
+<h2 id="ranking"><span class="num">3</span>3. Ranking</h2>
 <table>
 <tr><th>#</th><th>País</th><th>Total</th><th>Média/ano</th><th>λ</th></tr>
 {rank_rows}
 </table>
+<div class="card">
+<h3>Total de publicações por país (2015–2025)</h3>
 <img src="{images['ranking']}" alt="Ranking de publicações por país">
+<p class="caption">A China lidera com folga: publica mais que os outros quatro países juntos.</p>
+</div>
+<div class="card">
+<h3>Publicações por ano, por país</h3>
 <img src="{images['timeseries']}" alt="Publicações por ano">
+<p class="caption">Evolução anual de cada país. A China acelera a partir de 2020; o Brasil cresce de forma mais estável.</p>
+</div>
 
-<h2>4. Poisson por país</h2>
+<h2 id="poisson"><span class="num">4</span>4. Poisson por país</h2>
 <table>
 <tr><th>País</th><th>λ</th><th>Dispersão</th><th>χ²</th><th>gl</th><th>Adere?</th></tr>
 {poisson_rows_html}
 </table>
-<img src="{images['pmf_brasil']}" alt="Distribuição de Poisson — Brasil">
+<div class="card">
+<h3>Distribuição de Poisson de cada país — escala única</h3>
+<img src="{images['pmf_paises']}" alt="Distribuição de Poisson por país">
+<p class="caption">As cinco distribuições na mesma escala: a China fica muito à direita e mais espalhada; os demais países se concentram à esquerda. É a diferença de magnitude entre as produções.</p>
+</div>
+<p>Brasil, Estados Unidos e África do Sul aderem ao modelo (χ² abaixo do
+crítico de 95%). Alemanha e China não aderem: a produção deles cresce
+mais rápido do que o acaso do modelo explica — a China tem índice de
+dispersão de 271,92, sinal de crescimento acelerado, não de ruído.</p>
 
-<h2>5. Previsão {target_year}</h2>
+<h2 id="previsao"><span class="num">5</span>5. Previsão {target_year}</h2>
 <table>
 <tr><th>País</th><th>λ previsto</th><th>IC 95%</th></tr>
 {forecast_rows}
 </table>
-<img src="{images['forecast_brasil']}" alt="Previsão para o Brasil">
+<div class="card">
+<h3>Histórico e previsão para {target_year}, por país</h3>
+<img src="{images['forecast_paises']}" alt="Previsão para 2026 por país">
+<p class="caption">Cada painel mostra a série observada (2015–2025) e o ponto previsto para {target_year}, com o intervalo de previsão de 95%.</p>
+</div>
 <p>A previsão usa a tendência linear de cada país combinada ao modelo
 de Poisson. No backtest de 2025, EUA e China ficaram fora do intervalo
 de 95% (aceleraram além da tendência); as previsões de 2026 para esses
 dois países devem ser lidas como um piso.</p>
 
-<h2>6. Limitações</h2>
+<h2 id="limitacoes"><span class="num">6</span>6. Limitações</h2>
 <p>{html.escape(limitations)}</p>
+
+<footer>GenoTrend — projeto final de SI204 (Unicamp). Dados: PubMed, coleta versionada no repositório. Relatório gerado por <code>python -m genotrend</code>.</footer>
+</div>
 </body>
 </html>
 """
