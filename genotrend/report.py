@@ -7,7 +7,8 @@ Sections: resumo executivo, metodologia, ranking, Poisson por país,
 previsão, limitações. The executive summary and the limitations can
 be passed in (they come from ``narrator.py``, T4.6, when it lands);
 without them, a short text is generated from the computed numbers,
-so the report is always complete.
+so the report is always complete. Every chart and table covers the
+five countries.
 """
 import base64
 import html
