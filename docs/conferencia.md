@@ -14,7 +14,7 @@ A análise considera a média das 11 contagens do Brasil, referentes ao período
 
 ## 2. Resultados
 
-| País | Cálculo manual | Resultado do GenoTrend | Comparação |
+| PAÍS | CÁLCULO MANUAL | RESULTADO DO GENOTREND | COMPARAÇÃO |
 |:---|---:|---:|:---|
 | Brasil | **529,81** | **529,8** | Compatível após arredondamento |
 | África do Sul | **179,72** | **179,7** | Compatível após arredondamento |
