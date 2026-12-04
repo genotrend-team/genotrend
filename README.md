@@ -1,3 +1,5 @@
+![GenoTrend](docs/assets/genotrend-social.png)
+
 # GenoTrend
 
 **Coletor e preditor de estudos genéticos** — análise da produtividade em pesquisa genética de cinco países (2015–2025), com modelagem de Poisson, ranking, gráficos, previsão para 2026 e relatório de estudo de caso.
