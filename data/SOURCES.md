@@ -17,8 +17,9 @@ O projeto tem duas frentes de dados:
   países. Os indicadores não entram no modelo de Poisson.
 
 Países analisados: Brasil, Estados Unidos, Alemanha, China e África do
-Sul — um por continente. Período: **2015 a 2025** (anos completos) nas duas
-frentes.
+Sul — um por continente. Período da frente principal: **2015 a 2025**
+(anos completos). Os indicadores complementares têm cobertura variável
+por fonte (IDH: 2015 a 2023, ver seção 4).
 
 ## 2. PubMed / NCBI
 
@@ -62,8 +63,9 @@ Exemplo de termo completo (Brasil, 2020):
 
 Além do CSV consolidado, cada execução da coleta preserva:
 
-- `data/raw/` — a resposta JSON bruta de cada uma das 50 consultas,
-  permitindo conferir qualquer contagem sem repetir a chamada à API.
+- `data/raw/` — a resposta JSON bruta de cada uma das 55 consultas
+  (5 países × 11 anos), permitindo conferir qualquer contagem sem
+  repetir a chamada à API.
 - `data/collection_log.txt` — o registro da execução (consultas feitas,
   erros e arquivo gerado).
 
@@ -91,7 +93,11 @@ https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
 
 **Tipo de acesso:** API oficial, por programa de coleta em Python.
 
-**Arquivo de dados:** `data/indicators_countries.csv`.
+**Arquivo de dados:** `data/indicators_countries.csv` — coletado pela
+Maria e disponível na branch `feature/data-collection-t1.6_t1.9`; ainda
+não mergeado na `main`. Os indicadores são contexto e não entram no
+modelo de Poisson, no ranking nem na previsão, que usam só o CSV do
+PubMed.
 
 ### Indicadores coletados
 
@@ -135,7 +141,7 @@ exista valor disponível para todos os países e anos do período.
 
 - **PubMed:** uma consulta que falha (rede, indisponibilidade da API)
   **não é** uma contagem zero: a coleta é interrompida e repetida, e o CSV
-  só é válido com as 50 contagens obtidas.
+  só é válido com as 55 contagens obtidas.
 - **Indicadores:** células vazias **não** são interpretadas como zero e não
   são preenchidas arbitrariamente. Quando um valor é imputado, estimado ou
   obtido manualmente em fonte oficial, são registrados: o valor original
@@ -150,7 +156,7 @@ exista valor disponível para todos os países e anos do período.
 Para reproduzir as bases:
 
 - PubMed: executar `python scripts/collect_pubmed.py` a partir da raiz do
-  repositório, com o `config.json` do projeto (países e anos 2015–2024). A
+  repositório, com o `config.json` do projeto (países e anos 2015–2025). A
   data de cada coleta fica registrada na coluna `collected_at` e no
   `data/collection_log.txt`.
 - Indicadores: repetir a coleta a partir da API do Banco Mundial e
@@ -160,6 +166,8 @@ Para reproduzir as bases:
 
 **Elaboração:** 21/10/2026 · **Última revisão:** 23/10/2026 (decisões do
 grupo: PubMed como fonte principal + indicadores do Banco Mundial como
-contexto; período fixado em 2015–2024).
+contexto; período fixado em 2015–2025) · **Correções:** 03/12/2026
+(55 consultas, não 50; período 2015–2025; cobertura do IDH; arquivo de
+indicadores na branch da Maria, não na `main`).
 
 **Projeto:** GenoTrend.
