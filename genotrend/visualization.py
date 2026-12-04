@@ -149,7 +149,7 @@ def plot_forecast_all(df, target_year, path):
     _save(fig, path)
 
 
-def generate_all(df, out_dir="output"):
+def generate_all(df, out_dir="output", target_year=2026):
     """Generate the 4 PNGs, each covering the five countries."""
     import os
 
@@ -157,7 +157,7 @@ def generate_all(df, out_dir="output"):
     plot_ranking(df, f"{out_dir}/ranking.png")
     plot_timeseries(df, f"{out_dir}/timeseries.png")
     plot_pmf_all(df, f"{out_dir}/pmf_paises.png")
-    plot_forecast_all(df, 2026, f"{out_dir}/forecast_paises.png")
+    plot_forecast_all(df, target_year, f"{out_dir}/forecast_paises.png")
 
 
 if __name__ == "__main__":
