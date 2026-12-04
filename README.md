@@ -195,7 +195,6 @@ genotrend/
 │   ├── metodologia_indicadores.md
 │   ├── resultados.md
 │   ├── roteiro-video.md
-│   ├── slides-apresentacao.pptx
 │   └── validacao-2025.md
 │
 ├── genotrend/
@@ -208,10 +207,6 @@ genotrend/
 │   ├── report.py
 │   ├── visualization.py
 │   └── __main__.py
-│
-├── output/
-│   ├── report.html
-│   └── gráficos gerados
 │
 ├── scripts/
 │   └── collect_pubmed.py
