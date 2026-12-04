@@ -17,9 +17,3 @@ Brasil, Estados Unidos e África do Sul aderem ao modelo pelo χ²; Alemanha e C
 Mesmo os países que aderem têm dispersão bem acima de 1 (9,31; 7,46; 2,88), e com 11 anos o limite de 95% do índice é cerca de 1,83. Com apenas 2 graus de liberdade, o χ² tem baixo poder, então "aderir" aqui não prova que a série seja Poisson.
 
 Na prática, os intervalos de previsão baseados em Poisson tendem a subestimar a variação real em todos os países, e mais ainda na Alemanha e na China.
-
-
-
-
-
-

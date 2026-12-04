@@ -254,3 +254,12 @@ A qualidade das probabilidades e dos intervalos gerados para o futuro depende de
 - A **regressão linear** captura tendências lineares de crescimento ou queda nos anos completos, mas não garante precisão preditiva diante de mudanças estruturais, tendências não lineares ou alterações nas bases de dados.
 
 Em conjunto, a combinação de regressão linear e distribuição de Poisson oferece uma abordagem transparente e interpretável para acompanhar a evolução histórica das publicações científicas e estimar cenários futuros com sua respectiva incerteza probabilística.
+
+---
+
+## Ver também
+
+- `docs/aderencia.md` — tabela de aderência por país (λ, dispersão, χ²) e interpretação;
+- `docs/resultados.md` — ranking completo dos cinco países;
+- `docs/validacao-2025.md` — backtest: previsão de 2025 × real;
+- `docs/conferencia.md` — conferência manual dos λ (Brasil e África do Sul).

@@ -18,4 +18,4 @@ O backtest acerta nas séries estáveis e erra nas séries em aceleração. Bras
 
 ## O que isso implica para a previsão de 2026
 
-A previsão de 2026 pelo mesmo método (λ de 542,8 no Brasil; 5.536,2 na China) herda esse viés: para EUA e China, o valor pontual deve ser lido como piso, não como centro — o crescimento recente sugere que o real pode ficar acima. O intervalo de 95% continua válido como faixa, mas o backtest mostra que ele cobre 3 de 5 países, não 5 de 5. Registrar essa limitação no relatório (T4.7) e não prometer precisão maior do que o backtest sustenta.
+A previsão de 2026 pelo mesmo método (λ de 542,8 no Brasil; 5.536,2 na China) herda esse viés: para EUA e China, o valor pontual deve ser lido como piso, não como centro — o crescimento recente sugere que o real pode ficar acima. O intervalo de 95% continua válido como faixa, mas o backtest mostra que ele cobre 3 de 5 países, não 5 de 5. Essa limitação está registrada no relatório (seção de limitações, texto gerado pelo narrador) e no README — não se promete precisão maior do que o backtest sustenta.

@@ -25,7 +25,7 @@ Os países foram ordenados em ordem decrescente, de acordo com o total de public
 | 5º | África do Sul | 1.977 |
 | | **Total** | **72.942** |
 
-**Figura 1 – Ranking dos países por total de publicações científicas em genética entre 2015 e 2025.**
+O gráfico do ranking (com as séries temporais de cada país) está no relatório do projeto (`output/report.html`, gerado por `python -m genotrend`).
 
 ## 4. Interpretação dos resultados
 
