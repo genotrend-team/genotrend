@@ -56,6 +56,12 @@ def test_validate_flags_suspicious_zero():
     assert validate(_df(rows))
 
 
+def test_validate_detects_duplicate_country_year():
+    rows = _clean_rows() + [("Brazil", "South America", 2015, 406, True)]
+    problems = validate(_df(rows))
+    assert any("duplicada" in p for p in problems)
+
+
 def test_complete_years_excludes_incomplete_and_keeps_2025():
     rows = _clean_rows() + [
         ("Brazil", "South America", 2025, 515, True),  # completo, fica

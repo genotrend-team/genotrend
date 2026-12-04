@@ -16,7 +16,7 @@ Apresentação em vídeo do projeto final (SI204). Sem arguição: o vídeo prec
 ## Cena 2 — A ideia (Maria, ~35 s)
 **Na tela:** os 5 países no mapa ou os nomes surgindo.
 
-> "O ponto de partida foi uma pergunta direta: quantos artigos de genética cada país publica por ano, e o que se pode esperar do ano seguinte? Como esses valores são contagens anuais de eventos independentes, adotamos a distribuição de Poisson como modelo. A partir dela, estimamos a taxa média de cada país, verificamos se o modelo descreve adequadamente os dados e construímos a previsão para 2026 com intervalo de confiança. Os cinco países foram escolhidos de modo a representar um continente cada um."
+> "O ponto de partida foi uma pergunta direta: quantos artigos de genética cada país publica por ano, e o que se pode esperar do ano seguinte? Como esses valores são contagens anuais de eventos independentes, adotamos a distribuição de Poisson como modelo. A partir dela, estimamos a taxa média de cada país, verificamos se o modelo descreve adequadamente os dados e construímos a previsão para 2026 com intervalo de previsão. Os cinco países foram escolhidos de modo a representar um continente cada um."
 
 ## Cena 3 — Os dados (Murylo, ~40 s)
 **Na tela:** tabela de totais por país.
@@ -36,7 +36,7 @@ Apresentação em vídeo do projeto final (SI204). Sem arguição: o vídeo prec
 ## Cena 6 — Aderência (Manuela, ~40 s)
 **Na tela:** tabela de aderência (λ, dispersão, χ², adere?).
 
-> "O teste de aderência mostrou um quadro dividido entre os países. Para o Brasil, os Estados Unidos e a África do Sul, o modelo de Poisson descreve bem os dados, indicando uma variação anual compatível com o acaso. Para a Alemanha e a China, o modelo não adere, o que revela um crescimento mais rápido do que o esperado sob o modelo. No caso chinês, o índice de dispersão de 271,92 confirma um crescimento acelerado e sustentado ao longo do período."
+> "O teste de aderência mostrou um quadro dividido entre os países. Para o Brasil, os Estados Unidos e a África do Sul, o teste qui-quadrado não rejeita o modelo de Poisson. Para a Alemanha e a China, o modelo não adere, o que revela um crescimento mais rápido do que o esperado sob o modelo. No caso chinês, o índice de dispersão de 271,92 é coerente com um crescimento acelerado ao longo do período."
 
 ## Cena 7 — Previsão 2026 (Murylo, ~45 s)
 **Na tela:** gráfico de previsão por país (histórico + ponto de 2026 com intervalo).
@@ -46,7 +46,7 @@ Apresentação em vídeo do projeto final (SI204). Sem arguição: o vídeo prec
 ## Cena 8 — Demo gravada (Breno, < 1 min, gravação de tela)
 **Sequência da gravação:** (1) rodar `python -m genotrend.cli --all` e mostrar a saída no terminal; (2) rodar `python -m genotrend` e mostrar a mensagem de relatório gerado; (3) abrir `output/report.html` no navegador e rolar pelas seções mostrando os gráficos. Tudo roda offline a partir do CSV versionado — grave um take sem Wi-Fi para provar.
 
-> "Para demonstrar o funcionamento do sistema, executaremos os dois comandos principais. O primeiro apresenta, no terminal, o ranking, as taxas estimadas, os intervalos e a previsão dos cinco países. O segundo gera o relatório completo em HTML, com os quatro gráficos e todas as tabelas do estudo. Internamente, o sistema valida os dados, estima o modelo, projeta a tendência e compila o relatório de forma automática, com cobertura de 42 testes. Os detalhes de cada etapa estão documentados no README e nos demais documentos do repositório."
+> "Para demonstrar o funcionamento do sistema, executaremos os dois comandos principais. O primeiro apresenta, no terminal, o ranking, as taxas estimadas, os intervalos e a previsão dos cinco países. O segundo gera o relatório completo em HTML, com os quatro gráficos e todas as tabelas do estudo. Internamente, o sistema valida os dados, estima o modelo, projeta a tendência e compila o relatório de forma automática, com cobertura de 46 testes. Os detalhes de cada etapa estão documentados no README e nos demais documentos do repositório."
 
 ## Cena 9 — Limitações (Maria, ~35 s)
 **Na tela:** texto curto das limitações, uma por vez.
@@ -56,7 +56,7 @@ Apresentação em vídeo do projeto final (SI204). Sem arguição: o vídeo prec
 ## Cena 10 — Conclusão (Manuela, ~30 s)
 **Na tela:** fechamento com os 4 nomes.
 
-> "Em síntese, a China concentra mais da metade da produção mundial em genética no período analisado, o modelo de Poisson descreve adequadamente três dos cinco países, e a previsão para 2026 foi construída e validada. O sistema está completo, da coleta dos dados ao relatório final, e todo o material está disponível no repositório do projeto. Agradecemos a atenção."
+> "Em síntese, a China concentra mais da metade da produção dos cinco países analisados no período, o modelo de Poisson descreve adequadamente três dos cinco países, e a previsão para 2026 foi construída e validada. O sistema está completo, da coleta dos dados ao relatório final, e todo o material está disponível no repositório do projeto. Agradecemos a atenção."
 
 ---
 
@@ -77,7 +77,7 @@ Apresentação em vídeo do projeto final (SI204). Sem arguição: o vídeo prec
 - `python -m genotrend.cli --all` — ranking + λ + intervalos + previsão no terminal.
 - `python -m genotrend.cli --country Brazil` — o mesmo para um país.
 - `python -m genotrend` — pipeline completo: gera `output/report.html` + 4 PNGs.
-- `python -m pytest` — 42 testes (exige `pip install pytest`; o pytest não está no `requirements.txt`).
+- `python -m pytest` — 46 testes (exige `pip install pytest`; o pytest não está no `requirements.txt`).
 
 **Para rodar do zero (Windows/PowerShell):**
 ```powershell

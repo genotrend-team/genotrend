@@ -5,10 +5,9 @@ template, UTF-8 meta and the 4 charts embedded as base64 images.
 
 Sections: resumo executivo, metodologia, ranking, Poisson por país,
 previsão, limitações. The executive summary and the limitations can
-be passed in (they come from ``narrator.py``, T4.6, when it lands);
-without them, a short text is generated from the computed numbers,
-so the report is always complete. Every chart and table covers the
-five countries.
+be passed in (they come from ``narrator.py``, T4.6); without them, a
+short text is generated from the computed numbers, so the report is
+always complete. Every chart and table covers the five countries.
 """
 import base64
 import html
@@ -122,7 +121,7 @@ def build_report(df, output_path="output/report.html", summary=None,
         for country in COUNTRIES
     }
 
-    generate_all(complete, str(out_dir))
+    generate_all(complete, str(out_dir), target_year)
     images = {
         name: _img_uri(out_dir / f"{name}.png")
         for name in ["ranking", "timeseries", "pmf_paises", "forecast_paises"]
@@ -285,7 +284,7 @@ construção do ranking e previsão de publicações futuras.
 <div class="card">
 <h3>Publicações por ano, por país</h3>
 <img src="{images['timeseries']}" alt="Publicações por ano">
-<p class="caption">Evolução anual de cada país. A China acelera a partir de 2020; o Brasil cresce de forma mais estável.</p>
+<p class="caption">Evolução anual de cada país. A China oscila até 2023 e dispara em 2024–2025; o Brasil oscila numa faixa estreita.</p>
 </div>
 
 <h2 id="poisson"><span class="num">4</span>4. Poisson por país</h2>

@@ -30,6 +30,9 @@ def validate(df: pd.DataFrame) -> list[str]:
     if (df['publications'] == 0).any():
         problems.append("Alerta: Existem valores iguais a zero em 'publications'.")
 
+    if df.duplicated(subset=['country', 'year']).any():
+        problems.append("Existem linhas duplicadas (mesmo país e ano).")
+
     if not df['complete_year'].isin([True, False]).all():
         problems.append("A coluna 'complete_year' contém valores inválidos (diferentes de True/False).")
 

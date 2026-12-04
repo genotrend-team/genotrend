@@ -138,18 +138,21 @@ def main(argv=None):
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
         return 1
-    rank_df = rank_countries(df)
+    # Análises usam só anos completos (um ano incompleto no CSV não
+    # pode entrar no λ nem no ranking, como no pipeline).
+    complete = complete_years(df)
+    rank_df = rank_countries(complete)
     if args.all:
         for i, country in enumerate(COUNTRIES):
             if i:
                 print()
-            _show_country(df, rank_df, country)
+            _show_country(complete, rank_df, country)
         return 0
     if args.country not in COUNTRIES:
         print(f"País inválido: {args.country}.", file=sys.stderr)
         print(f"Países válidos: {', '.join(COUNTRIES)}.", file=sys.stderr)
         return 2
-    _show_country(df, rank_df, args.country)
+    _show_country(complete, rank_df, args.country)
     return 0
 
 
